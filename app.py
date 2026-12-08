@@ -3,52 +3,54 @@ import tensorflow as tf
 import numpy as np
 from PIL import Image
 
-st.set_page_config(page_title="فحص الطرق بالذكاء الاصطناعي", page_icon="🛣️", layout="centered")
+# إعدادات الصفحة
+st.set_page_config(
+    page_title="فحص الطرق بالذكاء الاصطناعي | Road AI",
+    page_icon="🛣️",
+    layout="centered",
+    initial_sidebar_state="collapsed"
+)
 
-@st.cache_resource
-def load_road_model():
-    return tf.keras.models.load_model('road_model.keras')
+# تنسيق CSS حديث مع دعم الاتجاه من اليمين إلى اليسار (RTL)
+st.markdown("""
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
 
-model = load_road_model()
+    html, body, [class*="css"] {
+        font-family: 'Cairo', sans-serif;
+        direction: rtl;
+        text-align: right;
+    }
 
-# الترتيب الأبجدي المطابق لمجلدات التدريب:
-# 0: 0_Intact | 1: 2_Damaged | 2: 3_Not_Road
-CLASS_NAMES = [
-    'شارع سليم (Intact Road)',
-    'شارع تالف / حفر (Damaged Road)',
-    'ليست صورة طريق (Not a Road)'
-]
+    .main .block-container {
+        max-width: 780px;
+        padding-top: 2rem;
+        padding-bottom: 3rem;
+    }
 
-st.title("🛣️ النظام الذكي للكشف عن أضرار الطرق")
-st.write("مشروع تخرج: نظام رؤية حاسوبية مبني على التعلم العميق (MobileNetV2) لتصنيف حالة الطرق وتحديد أولويات الصيانة.")
+    .hero-card {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0f766e 100%);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 20px;
+        padding: 28px 26px;
+        color: #f8fafc;
+        box-shadow: 0 18px 40px rgba(2, 6, 23, 0.35);
+        margin-bottom: 22px;
+    }
 
-option = st.radio("اختر طريقة إدخال الصورة:", ("رفع صورة من الاستوديو", "التقاط صورة بالكاميرا مباشرة"))
+    .hero-badge {
+        display: inline-block;
+        background: rgba(45, 212, 191, 0.16);
+        color: #5eead4;
+        border: 1px solid rgba(94, 234, 212, 0.35);
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
 
-if option == "التقاط صورة بالكاميرا مباشرة":
-    uploaded_file = st.camera_input("وجّه الكاميرا نحو الشارع والتقط الصورة")
-else:
-    uploaded_file = st.file_uploader("اختر صورة للشارع (JPG / PNG)", type=["jpg", "jpeg", "png"])
-
-if uploaded_file is not None:
-    image = Image.open(uploaded_file)
-    st.image(image, caption="الصورة المدخلة للفحص", use_container_width=True)
-
-    with st.spinner("جاري تحليل سطح الطريق..."):
-        img = image.convert("RGB").resize((224, 224))
-        img_array = np.array(img, dtype=np.float32) / 255.0
-        img_array = np.expand_dims(img_array, axis=0)
-
-        predictions = model.predict(img_array, verbose=0)[0]
-        top_idx = int(np.argmax(predictions))
-        confidence_pct = float(predictions[top_idx]) * 100
-
-    st.subheader("نتيجة التحليل:")
-    if top_idx == 0:
-        st.success(f"✅ الحالة: {CLASS_NAMES[0]} — نسبة الثقة: {confidence_pct:.1f}%")
-        st.info("📋 التوصية الهندسية: حالة الأسفلت جيدة ولا يتطلب أعمال صيانة حالياً.")
-    elif top_idx == 1:
-        st.error(f"🚨 تنبيه: {CLASS_NAMES[1]} — نسبة الثقة: {confidence_pct:.1f}%")
-        st.warning("📋 التوصية الهندسية: بحاجة إلى صيانة (أولوية عالية) لضمان سلامة المركبات.")
-    else:
-        st.warning(f"⛔ تنبيه: {CLASS_NAMES[2]} — نسبة الثقة: {confidence_pct:.1f}%")
-        st.info("📋 يرجى إدخال صورة واضحة لسطح طريق أو شارع لإجراء الفحص.")
+    .hero-title {
+        font-size: 1.85rem;
+        font-weight: 800;
+        margin: 0 0 8
